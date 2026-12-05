@@ -27,7 +27,6 @@
 
       <div class="sidebar-section">
         <p class="sidebar-label">SCIENCE TOPICS</p>
-
         <div class="topic-links">
           <a href="#physics">⚛️ Physics</a>
           <a href="#chemistry">🧪 Chemistry</a>
@@ -50,9 +49,23 @@
           <div class="logo small-logo">R8</div>
           <strong>Thinking-R8</strong>
         </div>
-        <div class="model-status">
-          <span class="status-dot"></span>
-          <span id="status">Loading the AI...</span>
+
+        <div class="topbar-actions">
+          <div class="model-status">
+            <span class="status-dot"></span>
+            <span id="status">Loading the AI...</span>
+          </div>
+
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-label="Switch to dark mode"
+            title="Switch theme"
+          >
+            <span data-theme-icon>🌙</span>
+            <span class="theme-toggle-label">Dark mode</span>
+          </button>
         </div>
       </header>
 
@@ -98,7 +111,6 @@
           </div>
         </div>
 
-        <!-- Existing AI answer target -->
         <div class="chat-messages" id="answer"></div>
 
       </section>
@@ -125,11 +137,13 @@
     </main>
   </div>
 
-  <!-- Topics section -->
+  <!-- Topics -->
   <section class="topics-section" id="topics">
     <div class="section-container">
       <h2>Explore science topics</h2>
-      <p class="section-description">Thinking-R8 is trained across 20 science topics.</p>
+      <p class="section-description">
+        Thinking-R8 is trained across 20 science topics.
+      </p>
 
       <div class="topic-stats">
         <div><strong>20</strong><span>Topics</span></div>
@@ -152,7 +166,9 @@
             <li>Electricity</li>
             <li>Magnetism</li>
           </ul>
-          <button class="topic-try" data-question="Explain the basics of physics.">Try questions →</button>
+          <button class="topic-try" data-question="Explain the basics of physics.">
+            Try questions →
+          </button>
         </article>
 
         <article class="topic-card" id="chemistry">
@@ -164,7 +180,9 @@
             <li>Chemical reactions</li>
             <li>Acids and bases</li>
           </ul>
-          <button class="topic-try" data-question="Explain the basics of chemistry.">Try questions →</button>
+          <button class="topic-try" data-question="Explain the basics of chemistry.">
+            Try questions →
+          </button>
         </article>
 
         <article class="topic-card" id="biology">
@@ -176,7 +194,9 @@
             <li>Evolution</li>
             <li>Ecosystems</li>
           </ul>
-          <button class="topic-try" data-question="Explain the basics of biology.">Try questions →</button>
+          <button class="topic-try" data-question="Explain the basics of biology.">
+            Try questions →
+          </button>
         </article>
 
         <article class="topic-card" id="earth-space">
@@ -185,7 +205,9 @@
             <li>Earth science</li>
             <li>Astronomy</li>
           </ul>
-          <button class="topic-try" data-question="Tell me about Earth and space science.">Try questions →</button>
+          <button class="topic-try" data-question="Tell me about Earth and space science.">
+            Try questions →
+          </button>
         </article>
 
       </div>
