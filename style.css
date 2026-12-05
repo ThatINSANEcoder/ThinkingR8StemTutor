@@ -2,13 +2,35 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
+  color-scheme: light;
   --blue: #2563EB;
   --blue-dark: #1D4ED8;
   --text: #0F172A;
   --muted: #64748B;
   --background: #FFFFFF;
+  --surface: #FFFFFF;
   --light: #F8FAFC;
   --border: #E2E8F0;
+  --sidebar: #F8FAFC;
+  --assistant-bubble: #F1F5F9;
+  --user-bubble: #2563EB;
+  --user-bubble-text: #FFFFFF;
+  --card-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+}
+
+body[data-theme="dark"] {
+  color-scheme: dark;
+  --text: #E2E8F0;
+  --muted: #94A3B8;
+  --background: #0F172A;
+  --surface: #1E293B;
+  --light: #111C30;
+  --border: #334155;
+  --sidebar: #111C30;
+  --assistant-bubble: #263449;
+  --user-bubble: #2563EB;
+  --user-bubble-text: #FFFFFF;
+  --card-shadow: none;
 }
 
 * {
@@ -25,9 +47,17 @@ body {
   font-family: 'Inter', sans-serif;
   background: var(--background);
   color: var(--text);
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
-/* Main layout */
+button,
+textarea {
+  font-family: inherit;
+}
+
+button {
+  color: inherit;
+}
 
 .app {
   display: flex;
@@ -39,7 +69,7 @@ body {
 .sidebar {
   width: 260px;
   min-width: 260px;
-  background: #F8FAFC;
+  background: var(--sidebar);
   border-right: 1px solid var(--border);
   padding: 24px 16px;
   display: flex;
@@ -81,9 +111,9 @@ body {
   width: 100%;
   padding: 13px;
   border: 1px solid var(--border);
-  background: white;
+  background: var(--surface);
+  color: var(--text);
   border-radius: 10px;
-  font-family: inherit;
   font-size: 14px;
   font-weight: 600;
   text-align: left;
@@ -106,7 +136,7 @@ body {
 }
 
 .sidebar-label {
-  color: #94A3B8;
+  color: var(--muted);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -123,7 +153,7 @@ body {
 .topic-links a,
 .sidebar-bottom a {
   text-decoration: none;
-  color: #475569;
+  color: var(--muted);
   padding: 11px 10px;
   border-radius: 8px;
   font-size: 13px;
@@ -132,7 +162,7 @@ body {
 
 .topic-links a:hover,
 .sidebar-bottom a:hover {
-  background: #EAF1FF;
+  background: rgba(37, 99, 235, 0.10);
   color: var(--blue);
 }
 
@@ -144,12 +174,12 @@ body {
 }
 
 .sidebar-bottom p {
-  color: #94A3B8;
+  color: var(--muted);
   font-size: 11px;
   padding: 0 10px;
 }
 
-/* Main content */
+/* Top bar */
 
 .main-content {
   flex: 1;
@@ -160,12 +190,20 @@ body {
 }
 
 .topbar {
-  height: 65px;
+  min-height: 65px;
   border-bottom: 1px solid var(--border);
+  background: var(--background);
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  padding: 0 35px;
+  padding: 0 30px;
+  gap: 20px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
 }
 
 .model-status {
@@ -181,6 +219,31 @@ body {
   height: 8px;
   border-radius: 50%;
   background: #22C55E;
+  flex-shrink: 0;
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.theme-toggle:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.theme-toggle [data-theme-icon] {
+  font-size: 15px;
 }
 
 .mobile-brand {
@@ -215,7 +278,6 @@ body {
   font-size: 25px;
   font-weight: 800;
   margin: 0 auto 25px;
-  box-shadow: 0 8px 25px rgba(37, 99, 235, 0.18);
 }
 
 .welcome h1 {
@@ -247,18 +309,17 @@ body {
   align-items: center;
   gap: 13px;
   padding: 16px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   cursor: pointer;
-  font-family: inherit;
   text-align: left;
   transition: 0.2s;
 }
 
 .suggestion:hover {
   border-color: var(--blue);
-  background: #F8FAFF;
+  background: var(--light);
   transform: translateY(-2px);
 }
 
@@ -291,7 +352,58 @@ body {
   display: none;
 }
 
-/* Composer */
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 85%;
+  margin-bottom: 8px;
+}
+
+.message.user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.message.assistant {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.message-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.message-content {
+  padding: 15px 18px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 1px solid transparent;
+}
+
+/* User bubble: blue and aligned right */
+
+.message.user .message-content {
+  background: var(--user-bubble);
+  color: var(--user-bubble-text);
+  border-bottom-right-radius: 5px;
+}
+
+/* Tutor bubble: neutral and aligned left */
+
+.message.assistant .message-content {
+  background: var(--assistant-bubble);
+  color: var(--text);
+  border-color: var(--border);
+  border-bottom-left-radius: 5px;
+}
+
+/* Message composer */
 
 .composer-section {
   width: 100%;
@@ -304,11 +416,11 @@ body {
   display: flex;
   align-items: flex-end;
   gap: 12px;
-  background: white;
-  border: 1px solid #CBD5E1;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 15px;
   padding: 12px 12px 12px 18px;
-  box-shadow: 0 5px 25px rgba(15, 23, 42, 0.05);
+  box-shadow: var(--card-shadow);
   transition: 0.2s;
 }
 
@@ -324,14 +436,14 @@ body {
   resize: vertical;
   border: none;
   outline: none;
-  font-family: inherit;
-  font-size: 14px;
+  background: transparent;
   color: var(--text);
+  font-size: 14px;
   padding: 5px 0;
 }
 
 #question::placeholder {
-  color: #94A3B8;
+  color: var(--muted);
 }
 
 #ask-button {
@@ -358,7 +470,7 @@ body {
 
 .composer-note {
   text-align: center;
-  color: #94A3B8;
+  color: var(--muted);
   font-size: 10px;
   margin-top: 12px;
 }
@@ -396,7 +508,7 @@ body {
 }
 
 .topic-stats div {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 20px;
@@ -420,11 +532,11 @@ body {
 }
 
 .topic-card {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 22px;
-  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+  box-shadow: var(--card-shadow);
 }
 
 .topic-card h3 {
@@ -434,7 +546,7 @@ body {
 
 .topic-card ul {
   list-style: none;
-  color: #475569;
+  color: var(--muted);
   font-size: 13px;
   line-height: 2.2;
 }
@@ -444,16 +556,15 @@ body {
   border: none;
   background: transparent;
   color: var(--blue);
-  font-family: inherit;
   font-weight: 600;
   font-size: 12px;
   cursor: pointer;
 }
 
-/* About */
+/* About section */
 
 .about-section {
-  background: white;
+  background: var(--background);
 }
 
 .about-section > .section-container > p {
@@ -495,7 +606,7 @@ footer {
   line-height: 2;
 }
 
-/* Responsive */
+/* Responsive layout */
 
 @media (max-width: 1000px) {
   .topic-grid {
@@ -518,13 +629,14 @@ footer {
   }
 
   .topbar {
-    height: 60px;
+    min-height: 60px;
     justify-content: space-between;
-    padding: 0 18px;
+    padding: 10px 15px;
   }
 
   .mobile-brand {
     display: flex;
+    font-size: 13px;
   }
 
   .small-logo {
@@ -534,8 +646,21 @@ footer {
     font-size: 13px;
   }
 
+  .topbar-actions {
+    gap: 10px;
+  }
+
   .model-status {
     font-size: 10px;
+    gap: 5px;
+  }
+
+  .theme-toggle {
+    padding: 8px;
+  }
+
+  .theme-toggle-label {
+    display: none;
   }
 
   .chat-area {
@@ -585,61 +710,12 @@ footer {
   .about-section {
     padding: 50px 18px;
   }
-  
-/* Chat message styling */
-
-.message {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: 85%;
-  margin-bottom: 22px;
-}
-
-.message.user {
-  align-self: flex-end;
-  align-items: flex-end;
-}
-
-.message.assistant {
-  align-self: flex-start;
-  align-items: flex-start;
-}
-
-.message-label {
-  font-size: 12px;
-  font-weight: 700;
-  color: #64748B;
-}
-
-.message-content {
-  padding: 15px 18px;
-  border-radius: 14px;
-  font-size: 14px;
-  line-height: 1.8;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.message.user .message-content {
-  background: #2563EB;
-  color: white;
-  border-bottom-right-radius: 4px;
-}
-
-.message.assistant .message-content {
-  background: #F1F5F9;
-  color: #0F172A;
-  border-bottom-left-radius: 4px;
-}
-
-@media (max-width: 650px) {
-  .message {
-    max-width: 95%;
-  }
-}
 
   .section-container h2 {
     font-size: 23px;
+  }
+
+  .message {
+    max-width: 95%;
   }
 }
