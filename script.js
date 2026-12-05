@@ -1,6 +1,4 @@
 
-// Thinking-R8 - Chatbot interface + v8 AI connection
-
 document.addEventListener("DOMContentLoaded", () => {
 
   // 1. Model configuration
@@ -14,24 +12,81 @@ document.addEventListener("DOMContentLoaded", () => {
   const welcome = document.getElementById("welcome");
   const newChatButton = document.getElementById("new-chat");
 
-  // Check that essential elements exist
+  // 3. Dark and light mode
+  const themeButton = document.querySelector("[data-theme-toggle]");
+  const themeIcon = document.querySelector("[data-theme-icon]");
+
+  function setTheme(theme) {
+    document.body.dataset.theme = theme;
+
+    const isDark = theme === "dark";
+
+    if (themeIcon) {
+      themeIcon.textContent = isDark ? "☀️" : "🌙";
+    }
+
+    if (themeButton) {
+      const label = isDark ? "Light mode" : "Dark mode";
+
+      themeButton.setAttribute(
+        "aria-label",
+        isDark ? "Switch to light mode" : "Switch to dark mode"
+      );
+
+      themeButton.setAttribute("title", label);
+
+      const textLabel = themeButton.querySelector(".theme-toggle-label");
+
+      if (textLabel) {
+        textLabel.textContent = label;
+      }
+    }
+
+    try {
+      localStorage.setItem("thinking-r8-theme", theme);
+    } catch (error) {
+      console.warn("Could not save theme preference:", error);
+    }
+  }
+
+  // Load saved theme preference
+  let savedTheme = "light";
+
+  try {
+    savedTheme = localStorage.getItem("thinking-r8-theme") || "light";
+  } catch (error) {
+    console.warn("Could not read theme preference:", error);
+  }
+
+  setTheme(savedTheme === "dark" ? "dark" : "light");
+
+  // Toggle between dark and light
+  if (themeButton) {
+    themeButton.addEventListener("click", () => {
+      const currentTheme = document.body.dataset.theme;
+      setTheme(currentTheme === "dark" ? "light" : "dark");
+    });
+  }
+
+  // 4. Check required elements
   if (!questionBox || !askButton || !answerBox) {
     console.error("Thinking-R8: Required HTML elements are missing.");
     return;
   }
 
-  // Prevent asking questions until the model loads
   askButton.disabled = true;
 
-  // 3. Load v8
+  // 5. Check that v8 has loaded
   if (typeof V8 === "undefined") {
     if (statusLine) {
       statusLine.textContent = "Could not load v8. Check the model script.";
     }
+
     console.error("V8 is not defined. Check that v8.js loads before script.js.");
     return;
   }
 
+  // 6. Load the original v8 AI model
   V8.load({
     base: MODEL_HOME,
 
@@ -49,7 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     askButton.disabled = false;
 
-    // 4. Create a chat message
+    // 7. Create a chat message bubble
     function createMessage(role) {
       const message = document.createElement("div");
 
@@ -70,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return content;
     }
 
-    // 5. Ask the AI
+    // 8. Ask the AI
     async function askV8(event) {
       if (event) {
         event.preventDefault();
@@ -82,16 +137,16 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      // Hide the welcome screen
+      // Hide welcome screen
       if (welcome) {
         welcome.style.display = "none";
       }
 
-      // Display the user's message
+      // Display user's message
       const userMessage = createMessage("user");
       userMessage.textContent = question;
 
-      // Create the AI response area
+      // Display tutor's message
       const aiMessage = createMessage("assistant");
       aiMessage.textContent = "Thinking...";
 
@@ -100,37 +155,31 @@ document.addEventListener("DOMContentLoaded", () => {
       askButton.disabled = true;
 
       try {
-
-        // Connect to the original v8 model
+        // Use the original v8 model API
         const response = await tutor.ask(question, {
           onToken: function (soFar) {
             aiMessage.textContent = soFar;
           }
         });
 
-        // Display the final response
         aiMessage.textContent = response;
 
       } catch (error) {
-
         console.error("Thinking-R8 error:", error);
 
         aiMessage.textContent =
           "Sorry, something went wrong: " + error.message;
 
       } finally {
-
         askButton.disabled = false;
         questionBox.focus();
-
       }
     }
 
-    // 6. Ask button
+    // 9. Ask button
     askButton.addEventListener("click", askV8);
 
-    // 7. Press Enter to send.
-    // Shift + Enter creates a new line.
+    // 10. Enter sends; Shift + Enter creates a new line
     questionBox.addEventListener("keydown", function (event) {
       if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
@@ -138,7 +187,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
-    // 8. Suggested questions
+    // 11. Suggested questions and topic buttons
     document.querySelectorAll("[data-question]").forEach(function (button) {
       button.addEventListener("click", function () {
         questionBox.value = button.dataset.question;
@@ -146,25 +195,20 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    // 9. New Chat button
+    // 12. New Chat button
     if (newChatButton) {
       newChatButton.addEventListener("click", function () {
 
-        // Clear visible messages
         answerBox.replaceChildren();
 
-        // Restore welcome screen
         if (welcome) {
           welcome.style.display = "";
         }
 
-        // Reset input
         questionBox.value = "";
         questionBox.focus();
 
-        // Keep the loaded AI model ready
         askButton.disabled = false;
-
       });
     }
 
@@ -177,7 +221,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     askButton.disabled = true;
-
   });
 
 });
